@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:land": "node scripts/generate-land-points.mjs"
+    "gen:land": "node scripts/generate-land-points.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "shots": "node scripts/screenshot.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

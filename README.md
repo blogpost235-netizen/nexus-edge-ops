@@ -14,7 +14,8 @@
 
 ## 在线预览
 
-- 演示地址：`https://<username>.github.io/nexus-edge-ops/`
+- 在线演示：**https://blogpost235-netizen.github.io/nexus-edge-ops/**
+- 源码：https://github.com/blogpost235-netizen/nexus-edge-ops
 - 交互提示：**拖动**旋转地球 · **滚轮**缩放 · **悬停**节点看时延/负载 · **点击**节点聚焦链路 · `Ctrl/⌘ + K` 打开命令面板 · `空格` 暂停数据流
 
 ## 为什么做这个项目
@@ -84,7 +85,7 @@ ECharts 只注册用到的 `Line / Bar / Radar` 与 `Grid / Tooltip / Legend / M
 - TypeScript `strict` + `noUnusedLocals`，oxlint **0 warning**；
 - Vitest 覆盖几何计算、数据不变量（链路值边界、事件上限、时间粒度）和点云解码；
 - **three.js 走动态 `import()` 单独分包**，首屏 JS 从 1.57MB 降到 819KB（gzip 271KB）；
-- GitHub Actions：`tsc -b` → `vitest` → `vite build` → 发布 GitHub Pages。
+- 一条命令发布到 GitHub Pages（`pnpm deploy`），产物用相对路径，放在任意子路径下都能跑。
 
 ## 构建产物
 
@@ -102,6 +103,7 @@ ECharts 只注册用到的 `Line / Bar / Radar` 与 `Grid / Tooltip / Legend / M
 .
 ├── scripts/
 │   ├── generate-land-points.mjs   # 构建期：陆地点云预生成
+│   ├── deploy.mjs                 # 构建并发布 dist 到 gh-pages
 │   └── screenshot.mjs             # 用本机 Chrome 生成 README 截图
 ├── src/
 │   ├── components/                # 顶栏、KPI、地球面板、图表面板、事件流、命令面板…
@@ -114,7 +116,7 @@ ECharts 只注册用到的 `Line / Bar / Radar` 与 `Grid / Tooltip / Legend / M
 │   ├── lib/                       # 地理计算、点云解码、格式化、echarts 注册
 │   ├── styles/                    # 设计令牌 + 全局样式
 │   └── App.tsx
-└── .github/workflows/deploy.yml   # CI + Pages
+└── docs/                          # README 截图
 ```
 
 ## 本地运行
@@ -126,32 +128,38 @@ pnpm test         # 12 个单元测试
 pnpm build        # 类型检查 + 生产构建（tsc -b && vite build）
 pnpm lint         # oxlint
 pnpm gen:land     # 需要改地图数据时重新生成点云
+pnpm deploy       # 构建并发布到 gh-pages（需 GITHUB_TOKEN 或已登录的 git 凭据）
 ```
 
 > 截图脚本依赖本机 Chrome：`node scripts/screenshot.mjs`（先 `pnpm dev`），可用 `CHROME_PATH` 指定浏览器路径。
 
 ## 部署
 
-仓库已带 GitHub Actions 工作流，推送到 `main` 后自动构建并发布：
+演示站发布在 **gh-pages** 分支，`pnpm deploy` 会构建、把 `dist` 提交到该分支并强制推送：
 
-1. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**；
-2. 推到 `main`，等待 `Deploy to GitHub Pages` 完成；
-3. 访问 `https://<username>.github.io/<repo>/`。
+```bash
+GITHUB_TOKEN=ghp_xxx pnpm deploy
+```
 
-`vite.config.ts` 里的 `base: './'` 让产物使用相对路径，因此放在任意子路径下都能正常加载。
+首次使用需要在仓库 **Settings → Pages → Build and deployment** 里把 Source 选为 **Deploy from a branch → gh-pages / (root)**；之后每次 `pnpm deploy` 都会覆盖更新。
+
+`vite.config.ts` 里的 `base: './'` 让产物使用相对路径，因此项目放在 `https://<user>.github.io/<repo>/` 这种子路径下也能正常加载资源。
+
+> 如果想要「push 即部署」的 CI，可以把 `deploy.mjs` 里的构建步骤搬到 GitHub Actions（需要 token 具备 `workflow` 权限）；这属于可选增强，当前方案不依赖任何 Actions 权限。
 
 ## 可继续深化
 
 - 接入真实 WebSocket / SSE 数据源替换模拟引擎；
 - 用 `InstancedMesh` + 自定义卷积核把链路换成 GPU 端流动的粒子带；
 - 地球下钻：点击国家 → 网络拓扑视图；
-- 用 `@react-three/fiber` 重写场景，对比命令式与声明式的取舍（已写在取舍笔记里）。
+- 用 `@react-three/fiber` 重写场景，对比命令式与声明式的取舍；
+- 接入 GitHub Actions，实现 push 即部署。
 
 ## 简历里可以这样写
 
 > - 独立完成 3D 数据可视化控制台（React 19 + TypeScript + Three.js + ECharts），用 WebGL 渲染 5.1 万个陆地点与 20 条大圆航线，支持拖拽/缩放/聚焦联动，交互帧率稳定 120+ FPS。
 > - 设计构建期数据预生成方案：将世界地图解析为陆地点云并量化打包，资源从 628KB 降至 152KB，运行时零 GIS 依赖，解码耗时 < 15ms。
-> - 自研可测试的数据模拟引擎（确定性随机数 + 均值回归），KPI 由底层链路流量自下而上推导；配套 Vitest 单测与 GitHub Actions 自动部署。
+> - 自研可测试的数据模拟引擎（确定性随机数 + 均值回归），KPI 由底层链路流量自下而上推导；配套 Vitest 单测、oxlint 与一键 Pages 发布脚本。
 
 ## License
 
